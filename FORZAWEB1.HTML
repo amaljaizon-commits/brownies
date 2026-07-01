@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forza Fitness</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --gold:#C9A84C;--gold-light:#E8C96A;--gold-dim:#8A6E2F;
+    --black:#0A0A0A;--dark:#111111;--surface:#1A1A1A;--surface2:#222222;
+    --text:#F0EDE6;--muted:#8A8680;--border:rgba(201,168,76,0.2);
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;overflow-x:hidden;cursor:none}
+  
+  .cursor{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.1s;transform:translate(-50%,-50%)}
+  .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transition:all 0.15s ease;transform:translate(-50%,-50%);opacity:0.6}
+  
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 4rem;display:flex;align-items:center;justify-content:space-between;transition:all 0.4s}
+  nav.scrolled{background:rgba(10,10,10,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:4px;color:var(--gold)}
+  .nav-logo span{color:var(--text)}
+  .nav-links{display:flex;gap:2.5rem;list-style:none}
+  .nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.3s;cursor:none}
+  .nav-links a:hover{color:var(--gold)}
+  .nav-cta{font-family:'Barlow Condensed',sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:0.85rem;padding:0.7rem 1.8rem;border:1px solid var(--gold);color:var(--gold);background:transparent;cursor:none;transition:all 0.3s}
+  .nav-cta:hover{background:var(--gold);color:var(--black)}
+
+  .hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:0 4rem}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.07) 0%, transparent 60%),radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 50%),linear-gradient(135deg, #0A0A0A 0%, #111111 50%, #0D0D0D 100%)}
+  .hero-lines{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(201,168,76,0.04) 80px)}
+  .hero-accent{position:absolute;right:0;top:0;bottom:0;width:45%;background:linear-gradient(to left, rgba(201,168,76,0.03), transparent);border-left:1px solid var(--border)}
+  .hero-number{position:absolute;right:4rem;top:50%;transform:translateY(-50%);font-family:'Bebas Neue',sans-serif;font-size:28vw;color:rgba(201,168,76,0.04);line-height:1;pointer-events:none;user-select:none}
+  .hero-content{position:relative;z-index:2;max-width:800px}
+  .hero-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem}
+  .hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--gold)}
+  .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,12vw,13rem);line-height:0.88;letter-spacing:2px;margin-bottom:0.5rem}
+  .hero-title .gold{color:var(--gold)}
+  .hero-title .stroke{-webkit-text-stroke:1px var(--text);color:transparent}
+  .hero-sub{font-size:1.1rem;color:var(--muted);max-width:460px;margin:2rem 0 3rem;line-height:1.8;font-weight:300;letter-spacing:0.5px}
+  .hero-actions{display:flex;align-items:center;gap:2rem}
+  .btn-primary{font-family:'Barlow Condensed',sans-serif;letter-spacing:4px;text-transform:uppercase;font-size:0.9rem;padding:1.1rem 3rem;background:var(--gold);color:var(--black);border:none;cursor:none;font-weight:700;transition:all 0.3s;clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))}
+  .btn-primary:hover{background:var(--gold-light);transform:translateY(-2px)}
+  .btn-ghost{font-family:'Barlow Condensed',sans-serif;letter-spacing:4px;text-transform:uppercase;font-size:0.9rem;color:var(--text);cursor:none;text-decoration:none;display:flex;align-items:center;gap:0.8rem;transition:color 0.3s}
+  .btn-ghost:hover{color:var(--gold)}
+  .btn-ghost .arrow{width:40px;height:1px;background:currentColor;position:relative;transition:width 0.3s}
+  .btn-ghost:hover .arrow{width:60px}
+  .btn-ghost .arrow::after{content:'';position:absolute;right:0;top:-3px;width:7px;height:7px;border-right:1px solid currentColor;border-top:1px solid currentColor;transform:rotate(45deg)}
+  .hero-stats{position:absolute;bottom:3rem;right:4rem;display:flex;gap:3rem}
+  .stat{text-align:center}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--gold);line-height:1}
+  .stat-label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:0.3rem}
+  .scroll-hint{position:absolute;bottom:3rem;left:4rem;display:flex;flex-direction:column;align-items:center;gap:0.8rem}
+  .scroll-hint span{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);writing-mode:vertical-lr}
+  .scroll-line{width:1px;height:60px;background:linear-gradient(to bottom, var(--gold), transparent);animation:scrollPulse 2s ease-in-out infinite}
+  @keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(1)}50%{opacity:1;transform:scaleY(0.6)}}
+
+  .marquee-section{padding:1.5rem 0;background:var(--gold);overflow:hidden}
+  .marquee-track{display:flex;gap:0;animation:marquee 20s linear infinite;width:max-content}
+  .marquee-item{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:4px;color:var(--black);padding:0 2.5rem;white-space:nowrap}
+  .marquee-dot{color:var(--black);opacity:0.4;font-size:1.2rem}
+  @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  section{padding:8rem 4rem}
+  .section-label{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem}
+  .section-label::before{content:'';width:30px;height:1px;background:var(--gold)}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5.5rem);line-height:0.95;letter-spacing:1px}
+  .divider{width:60px;height:2px;background:var(--gold);margin:2rem 0}
+
+  #programs{background:var(--dark)}
+  .programs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;background:var(--border)}
+  .program-card{background:var(--dark);padding:3rem 2.5rem;position:relative;overflow:hidden;cursor:none;transition:all 0.4s}
+  .program-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg, rgba(201,168,76,0.06), transparent);opacity:0;transition:opacity 0.4s}
+  .program-card:hover::before{opacity:1}
+  .program-card:hover{background:var(--surface)}
+  .program-card:hover .program-arrow{transform:translateX(8px);color:var(--gold)}
+  .program-num{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(201,168,76,0.1);line-height:1;position:absolute;top:1.5rem;right:2rem;transition:color 0.4s}
+  .program-card:hover .program-num{color:rgba(201,168,76,0.18)}
+  .program-icon{font-size:1.8rem;margin-bottom:1.5rem;filter:grayscale(100%) brightness(0.7);transition:filter 0.4s}
+  .program-card:hover .program-icon{filter:none}
+  .program-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:0.8rem}
+  .program-desc{font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:2rem;font-weight:300}
+  .program-tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;padding:0.4rem 1rem;border:1px solid var(--border);color:var(--muted);margin-right:0.5rem;margin-bottom:0.5rem;transition:all 0.3s}
+  .program-card:hover .program-tag{border-color:rgba(201,168,76,0.4);color:var(--gold)}
+  .program-arrow{position:absolute;bottom:2.5rem;right:2.5rem;font-size:1.5rem;transition:all 0.3s;color:var(--muted)}
+
+  .features-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:5rem}
+  .feature-item{padding:2.5rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:0.8rem}
+  .feature-item:last-child{border-right:none}
+  .feature-icon{font-size:1.5rem}
+  .feature-name{font-family:'Barlow Condensed',sans-serif;font-size:1rem;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+  .feature-text{font-size:0.85rem;color:var(--muted);line-height:1.6;font-weight:300}
+
+  #trainers{background:var(--black)}
+  .trainers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4rem}
+  .trainer-card{position:relative;overflow:hidden;background:var(--surface);aspect-ratio:3/4;cursor:none}
+  .trainer-card:hover .trainer-img{filter:grayscale(20%) contrast(1.05);transform:scale(1.03)}
+  .trainer-overlay{position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%)}
+  .trainer-info{position:absolute;bottom:0;left:0;right:0;padding:2rem;transform:translateY(3rem);transition:transform 0.4s}
+  .trainer-card:hover .trainer-info{transform:translateY(0)}
+  .trainer-role{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem}
+  .trainer-name{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px}
+  .trainer-spec{font-size:0.85rem;color:var(--muted);margin-top:0.5rem;font-weight:300;line-height:1.5;opacity:0;transition:opacity 0.4s 0.1s}
+  .trainer-card:hover .trainer-spec{opacity:1}
+  .trainer-placeholder{width:100%;height:100%;background:linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);display:flex;align-items:center;justify-content:center}
+  .trainer-avatar{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(201,168,76,0.15);letter-spacing:4px}
+
+  #pricing{background:var(--dark)}
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;background:var(--border)}
+  .price-card{background:var(--dark);padding:3rem 2.5rem;position:relative;transition:background 0.4s;cursor:none}
+  .price-card.featured{background:var(--surface);border-top:2px solid var(--gold)}
+  .price-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;background:var(--gold);color:var(--black);padding:0.3rem 1.2rem;font-weight:700}
+  .price-tier{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:0.8rem}
+  .price-amount{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:var(--text);line-height:1;margin-bottom:0.3rem}
+  .price-amount span{font-size:1.5rem;color:var(--muted)}
+  .price-featured .price-amount{color:var(--gold)}
+  .price-period{font-size:0.8rem;color:var(--muted);letter-spacing:1px;margin-bottom:2rem}
+  .price-divider{width:100%;height:1px;background:var(--border);margin-bottom:2rem}
+  .price-features{list-style:none;margin-bottom:2.5rem}
+  .price-features li{font-size:0.9rem;color:var(--muted);padding:0.6rem 0;display:flex;align-items:center;gap:0.8rem;font-weight:300}
+  .price-features li::before{content:'';width:5px;height:5px;background:var(--gold-dim);border-radius:50%;flex-shrink:0;transition:background 0.3s}
+  .price-card.featured .price-features li::before{background:var(--gold)}
+  .price-btn{width:100%;font-family:'Barlow Condensed',sans-serif;letter-spacing:4px;text-transform:uppercase;font-size:0.85rem;padding:1rem;border:1px solid var(--border);background:transparent;color:var(--text);cursor:none;transition:all 0.3s;font-weight:600}
+  .price-btn:hover,.price-card.featured .price-btn{background:var(--gold);border-color:var(--gold);color:var(--black)}
+
+  #schedule{background:var(--black)}
+  .schedule-table{width:100%;margin-top:3rem;border-collapse:collapse}
+  .schedule-table th{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);padding:1rem 1.5rem;text-align:left;border-bottom:1px solid var(--border);background:var(--surface)}
+  .schedule-table td{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(201,168,76,0.06);font-size:0.9rem;color:var(--muted);vertical-align:middle}
+  .schedule-table tr:hover td{background:var(--surface);color:var(--text)}
+  .class-name{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:600;letter-spacing:1px;color:var(--text)}
+  .intensity-dot{display:inline-flex;gap:3px}
+  .intensity-dot span{width:6px;height:6px;border-radius:50%;background:var(--gold-dim)}
+  .intensity-dot span.active{background:var(--gold)}
+  .spots-badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;letter-spacing:2px;padding:0.25rem 0.7rem;border:1px solid}
+  .spots-open{border-color:rgba(100,200,100,0.3);color:rgba(100,200,100,0.8)}
+  .spots-few{border-color:rgba(201,168,76,0.5);color:var(--gold)}
+  .spots-full{border-color:rgba(200,80,80,0.3);color:rgba(200,80,80,0.7)}
+
+  .cta-banner{background:var(--gold);padding:6rem 4rem;display:flex;align-items:center;justify-content:space-between;gap:3rem;position:relative;overflow:hidden}
+  .cta-banner::before{content:'FORZA';font-family:'Bebas Neue',sans-serif;font-size:20vw;color:rgba(0,0,0,0.07);position:absolute;right:-2rem;top:50%;transform:translateY(-50%);line-height:1;pointer-events:none}
+  .cta-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5rem);color:var(--black);line-height:0.95;letter-spacing:1px;position:relative;z-index:1}
+  .cta-sub{font-size:1rem;color:rgba(0,0,0,0.6);max-width:320px;line-height:1.7;font-weight:300;position:relative;z-index:1}
+  .cta-actions{display:flex;flex-direction:column;gap:1rem;position:relative;z-index:1;flex-shrink:0}
+  .btn-dark{font-family:'Barlow Condensed',sans-serif;letter-spacing:4px;text-transform:uppercase;font-size:0.9rem;padding:1.1rem 2.5rem;background:var(--black);color:var(--gold);border:none;cursor:none;font-weight:700;transition:all 0.3s;clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))}
+  .btn-dark:hover{background:#1a1a1a;transform:translateY(-2px)}
+  .cta-note{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;color:rgba(0,0,0,0.5);text-align:center}
+
+  #testimonials{background:var(--dark)}
+  .testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4rem;background:var(--border)}
+  .testimonial-card{background:var(--dark);padding:2.5rem;transition:background 0.3s;cursor:none}
+  .testimonial-card:hover{background:var(--surface)}
+  .stars{color:var(--gold);font-size:0.9rem;letter-spacing:3px;margin-bottom:1.2rem}
+  .testimonial-text{font-size:0.95rem;color:var(--muted);line-height:1.8;font-weight:300;margin-bottom:2rem;font-style:italic}
+  .testimonial-author{display:flex;align-items:center;gap:1rem}
+  .author-avatar{width:42px;height:42px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--black);flex-shrink:0}
+  .author-name{font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:600;letter-spacing:1px}
+  .author-detail{font-size:0.78rem;color:var(--muted)}
+
+  .gallery-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:300px 300px;gap:2px;margin-top:4rem}
+  .gallery-item{background:var(--surface2);overflow:hidden;position:relative;cursor:none}
+  .gallery-item:first-child{grid-row:1/3}
+  .gallery-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:3rem;color:rgba(201,168,76,0.1);letter-spacing:3px;background:linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);transition:all 0.4s;text-align:center;line-height:1.3}
+  .gallery-item:hover .gallery-placeholder{color:rgba(201,168,76,0.25);transform:scale(1.02)}
+  .gallery-label{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);background:linear-gradient(to top, rgba(0,0,0,0.7), transparent);opacity:0;transition:opacity 0.3s}
+  .gallery-item:hover .gallery-label{opacity:1}
+
+  #contact{background:var(--black)}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;margin-top:4rem}
+  .contact-info h3{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:2px;margin-bottom:1.5rem}
+  .contact-detail{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+  .contact-detail:last-of-type{border-bottom:none}
+  .contact-icon{font-size:1.2rem;margin-top:0.1rem;flex-shrink:0}
+  .contact-label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:0.3rem}
+  .contact-val{font-size:0.95rem;color:var(--muted);font-weight:300;line-height:1.6}
+  .contact-form{display:flex;flex-direction:column;gap:1.5rem}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .form-field{display:flex;flex-direction:column;gap:0.5rem}
+  .form-field label{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+  .form-field input,.form-field select,.form-field textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.9rem 1.2rem;font-family:'Barlow',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.3s;resize:none}
+  .form-field input::placeholder,.form-field textarea::placeholder{color:var(--muted);opacity:0.5}
+  .form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--gold)}
+  .form-field select{appearance:none;cursor:none}
+  .form-field select option{background:var(--surface)}
+
+  footer{background:var(--dark);padding:4rem;border-top:1px solid var(--border)}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+  .footer-brand{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:4px;color:var(--gold);margin-bottom:1rem}
+  .footer-brand span{color:var(--text)}
+  .footer-tagline{font-size:0.85rem;color:var(--muted);line-height:1.7;font-weight:300;max-width:260px}
+  .footer-col h4{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+  .footer-col ul{list-style:none}
+  .footer-col li{margin-bottom:0.8rem}
+  .footer-col a{font-size:0.85rem;color:var(--muted);text-decoration:none;transition:color 0.3s;cursor:none;font-weight:300}
+  .footer-col a:hover{color:var(--text)}
+  .footer-bottom{padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .footer-copy{font-size:0.8rem;color:var(--muted)}
+  .social-links{display:flex;gap:1rem}
+  .social-btn{width:38px;height:38px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.85rem;text-decoration:none;transition:all 0.3s;cursor:none;font-weight:700}
+  .social-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  .hero-eyebrow{animation:fadeUp 0.8s ease 0.2s both}
+  .hero-title{animation:fadeUp 0.8s ease 0.4s both}
+  .hero-sub{animation:fadeUp 0.8s ease 0.6s both}
+  .hero-actions{animation:fadeUp 0.8s ease 0.8s both}
+  .hero-stats{animation:fadeUp 0.8s ease 1s both}
+
+  @media(max-width:900px){
+    nav{padding:1rem 1.5rem}
+    .nav-links,.nav-cta{display:none}
+    .hero{padding:6rem 1.5rem}
+    section{padding:5rem 1.5rem}
+    .hero-title{font-size:clamp(4rem,18vw,8rem)}
+    .hero-number{display:none}
+    .programs-grid,.trainers-grid,.pricing-grid,.testimonials-grid,.footer-top{grid-template-columns:1fr}
+    .contact-grid,.form-row,.gallery-grid{grid-template-columns:1fr}
+    .gallery-item:first-child{grid-row:auto}
+    .features-strip{grid-template-columns:1fr 1fr}
+    .cta-banner{flex-direction:column;text-align:center}
+    .hero-stats{position:static;margin-top:3rem;justify-content:flex-start}
+    .schedule-table{font-size:0.8rem}
+    .schedule-table th,.schedule-table td{padding:0.8rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">FORZA<span> FITNESS</span></div>
+  <ul class="nav-links">
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Join Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-accent"></div>
+  <div class="hero-number">F</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Est. 2018 — Premium Fitness</div>
+    <h1 class="hero-title">
+      FORGE<br>
+      <span class="gold">YOUR</span><br>
+      <span class="stroke">LEGEND</span>
+    </h1>
+    <p class="hero-sub">Elite training. Relentless results. Where champions are built from the ground up — body, mind, and will.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Start Free Trial</button>
+      <a href="#programs" class="btn-ghost">View Programs <span class="arrow"></span></a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">2400+</div><div class="stat-label">Members</div></div>
+    <div class="stat"><div class="stat-num">18</div><div class="stat-label">Expert Trainers</div></div>
+    <div class="stat"><div class="stat-num">42</div><div class="stat-label">Classes/Week</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Years Strong</div></div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">STRENGTH TRAINING</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">HIIT CLASSES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">PERSONAL COACHING</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">NUTRITION PLANS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CARDIO ZONE</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">BOXING & COMBAT</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">YOGA & MOBILITY</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">OPEN 24/7</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">STRENGTH TRAINING</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">HIIT CLASSES</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">PERSONAL COACHING</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">NUTRITION PLANS</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">CARDIO ZONE</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">BOXING & COMBAT</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">YOGA & MOBILITY</span><span class="marquee-dot">✦</span>
+    <span class="marquee-item">OPEN 24/7</span><span class="marquee-dot">✦</span>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="section-label">What We Offer</div>
+  <h2 class="section-title">TRAIN WITH<br>PURPOSE</h2>
+  <div class="programs-grid">
+    <div class="program-card">
+      <div class="program-num">01</div>
+      <div class="program-icon">🏋️</div>
+      <div class="program-name">Strength & Power</div>
+      <p class="program-desc">Barbell-based programming built around compound movements. Deadlifts, squats, presses — done right, heavy, and with precision.</p>
+      <span class="program-tag">Beginner</span><span class="program-tag">Advanced</span>
+      <div class="program-arrow">→</div>
+    </div>
+    <div class="program-card">
+      <div class="program-num">02</div>
+      <div class="program-icon">🔥</div>
+      <div class="program-name">HIIT & Conditioning</div>
+      <p class="program-desc">High-octane interval training designed to torch fat, spike your VO2 max, and build real-world endurance. No filler, all fire.</p>
+      <span class="program-tag">All Levels</span><span class="program-tag">45 min</span>
+      <div class="program-arrow">→</div>
+    </div>
+    <div class="program-card">
+      <div class="program-num">03</div>
+      <div class="program-icon">🥊</div>
+      <div class="program-name">Boxing & Combat</div>
+      <p class="program-desc">Bag work, pad drills, footwork, and sparring. Burn calories like nothing else while learning a skill that makes you dangerous.</p>
+      <span class="program-tag">Technique</span><span class="program-tag">Cardio</span>
+      <div class="program-arrow">→</div>
+    </div>
+    <div class="program-card">
+      <div class="program-num">04</div>
+      <div class="program-icon">🧘</div>
+      <div class="program-name">Yoga & Mobility</div>
+      <p class="program-desc">Don't just train hard — recover smarter. Deep stretches, breathwork, and joint health for athletes who want longevity.</p>
+      <span class="program-tag">Recovery</span><span class="program-tag">Flexibility</span>
+      <div class="program-arrow">→</div>
+    </div>
+    <div class="program-card">
+      <div class="program-num">05</div>
+      <div class="program-icon">🏃</div>
+      <div class="program-name">Athletic Performance</div>
+      <p class="program-desc">Speed, agility, explosiveness. Programs designed for athletes across all sports who want a genuine competitive edge.</p>
+      <span class="program-tag">Sport-Specific</span><span class="program-tag">Power</span>
+      <div class="program-arrow">→</div>
+    </div>
+    <div class="program-card">
+      <div class="program-num">06</div>
+      <div class="program-icon">🎯</div>
+      <div class="program-name">Personal Training</div>
+      <p class="program-desc">1-on-1 with our elite coaches. Fully customized programming, form correction, nutrition guidance, and pure accountability.</p>
+      <span class="program-tag">Custom</span><span class="program-tag">1-on-1</span>
+      <div class="program-arrow">→</div>
+    </div>
+  </div>
+  <div class="features-strip">
+    <div class="feature-item"><div class="feature-icon">⚡</div><div class="feature-name">Open 24 / 7</div><div class="feature-text">Access the gym any time — 365 days a year, no exceptions.</div></div>
+    <div class="feature-item"><div class="feature-icon">🥗</div><div class="feature-name">Nutrition Coaching</div><div class="feature-text">In-house dietitian. Meal plans built around your goals.</div></div>
+    <div class="feature-item"><div class="feature-icon">📱</div><div class="feature-name">Forza App</div><div class="feature-text">Track workouts, book classes, and monitor progress on the go.</div></div>
+    <div class="feature-item"><div class="feature-icon">🔬</div><div class="feature-name">Body Composition</div><div class="feature-text">InBody scanning and regular progress check-ins included.</div></div>
+  </div>
+</section>
+
+<!-- TRAINERS -->
+<section id="trainers">
+  <div class="section-label">The Team</div>
+  <h2 class="section-title">ELITE<br>COACHES</h2>
+  <div class="divider"></div>
+  <div class="trainers-grid">
+    <div class="trainer-card">
+      <div class="trainer-placeholder"><div class="trainer-avatar">MK</div></div>
+      <div class="trainer-overlay"></div>
+      <div class="trainer-info">
+        <div class="trainer-role">Head Coach · Strength</div>
+        <div class="trainer-name">MARCUS KLEIN</div>
+        <div class="trainer-spec">Former powerlifter. 12 years coaching. Specializes in hypertrophy and elite strength programming for competitive athletes.</div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-placeholder"><div class="trainer-avatar">SA</div></div>
+      <div class="trainer-overlay"></div>
+      <div class="trainer-info">
+        <div class="trainer-role">Lead Coach · Combat</div>
+        <div class="trainer-name">SOFIA ALVES</div>
+        <div class="trainer-spec">Pro-level kickboxer with 3 national titles. Brings fight-camp intensity to every class she runs. No excuses policy.</div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-placeholder"><div class="trainer-avatar">JR</div></div>
+      <div class="trainer-overlay"></div>
+      <div class="trainer-info">
+        <div class="trainer-role">Performance Coach</div>
+        <div class="trainer-name">JAMES REEVES</div>
+        <div class="trainer-spec">Sports science degree. Trains semi-pro athletes across football, basketball, and track. Speed and power specialist.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Membership</div>
+  <h2 class="section-title">SIMPLE.<br>TRANSPARENT.</h2>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount"><span>$</span>49</div>
+      <div class="price-period">per month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Full gym floor access</li>
+        <li>Locker room & showers</li>
+        <li>2 group classes/week</li>
+        <li>Forza mobile app</li>
+        <li>Fitness assessment</li>
+      </ul>
+      <button class="price-btn">Get Started</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most Popular</div>
+      <div class="price-tier">Elite</div>
+      <div class="price-amount price-featured"><span>$</span>89</div>
+      <div class="price-period">per month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Everything in Starter</li>
+        <li>Unlimited group classes</li>
+        <li>1 PT session/month</li>
+        <li>Nutrition consultation</li>
+        <li>InBody scan monthly</li>
+        <li>Guest passes (2/month)</li>
+      </ul>
+      <button class="price-btn">Join Elite</button>
+    </div>
+    <div class="price-card">
+      <div class="price-tier">Forza Pro</div>
+      <div class="price-amount"><span>$</span>149</div>
+      <div class="price-period">per month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Everything in Elite</li>
+        <li>4 PT sessions/month</li>
+        <li>Custom meal plan</li>
+        <li>Priority class booking</li>
+        <li>Unlimited guest passes</li>
+        <li>Dedicated locker</li>
+      </ul>
+      <button class="price-btn">Go Pro</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="section-label">This Week</div>
+  <h2 class="section-title">CLASS<br>SCHEDULE</h2>
+  <table class="schedule-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>Trainer</th>
+        <th>Day & Time</th>
+        <th>Duration</th>
+        <th>Intensity</th>
+        <th>Spots</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="class-name">Power Lifting</span></td>
+        <td>Marcus Klein</td>
+        <td>Mon · 6:00 AM</td>
+        <td>75 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span></span></span></td>
+        <td><span class="spots-badge spots-few">3 Left</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Morning HIIT</span></td>
+        <td>Sofia Alves</td>
+        <td>Mon · 7:30 AM</td>
+        <td>45 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></span></td>
+        <td><span class="spots-badge spots-open">12 Open</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Boxing Fundamentals</span></td>
+        <td>Sofia Alves</td>
+        <td>Tue · 6:30 PM</td>
+        <td>60 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span></span><span></span></span></td>
+        <td><span class="spots-badge spots-full">Full</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Athletic Speed</span></td>
+        <td>James Reeves</td>
+        <td>Wed · 5:30 AM</td>
+        <td>60 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span></span></span></td>
+        <td><span class="spots-badge spots-open">8 Open</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Yoga & Restore</span></td>
+        <td>Team Forza</td>
+        <td>Thu · 12:00 PM</td>
+        <td>50 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span></span><span></span><span></span><span></span></span></td>
+        <td><span class="spots-badge spots-open">15 Open</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Combat Conditioning</span></td>
+        <td>Sofia Alves</td>
+        <td>Fri · 7:00 PM</td>
+        <td>60 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></span></td>
+        <td><span class="spots-badge spots-few">2 Left</span></td>
+      </tr>
+      <tr>
+        <td><span class="class-name">Weekend Warriors</span></td>
+        <td>Marcus Klein</td>
+        <td>Sat · 9:00 AM</td>
+        <td>90 min</td>
+        <td><span class="intensity-dot"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span></span></span></td>
+        <td><span class="spots-badge spots-open">6 Open</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div>
+    <h2 class="cta-title">YOUR FIRST WEEK<br>IS ON US.</h2>
+    <p class="cta-sub">No commitment. No credit card. Just show up, train hard, and see what Forza can do for you.</p>
+  </div>
+  <div class="cta-actions">
+    <button class="btn-dark">Claim Free Trial</button>
+    <div class="cta-note">No credit card · Cancel anytime</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label">Real Results</div>
+  <h2 class="section-title">MEMBERS<br>SPEAK</h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Three months in and I've dropped 18 lbs and hit a personal best on my deadlift. The coaches don't let you phone it in — and I mean that as the highest compliment."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">DM</div>
+        <div><div class="author-name">Daniel M.</div><div class="author-detail">Elite Member · 8 months</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Sofia's boxing class single-handedly changed my fitness. I've never worked so hard and had so much fun doing it. The community here is unlike anything I've experienced."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">RC</div>
+        <div><div class="author-name">Rachel C.</div><div class="author-detail">Starter Member · 4 months</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"As an athlete I needed sport-specific conditioning that actually translated to my game. James built me a program that did exactly that. My coach noticed the difference immediately."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">TW</div>
+        <div><div class="author-name">Tariq W.</div><div class="author-detail">Pro Member · 1 year</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section style="padding:0 4rem 8rem">
+  <div class="section-label">The Space</div>
+  <h2 class="section-title">WORLD-CLASS<br>FACILITY</h2>
+  <div class="gallery-grid">
+    <div class="gallery-item"><div class="gallery-placeholder">WEIGHTS<br>FLOOR</div><div class="gallery-label">5,000 sqft Main Floor</div></div>
+    <div class="gallery-item"><div class="gallery-placeholder">BOXING</div><div class="gallery-label">Full Combat Zone</div></div>
+    <div class="gallery-item"><div class="gallery-placeholder">CARDIO</div><div class="gallery-label">Premium Cardio Suite</div></div>
+    <div class="gallery-item"><div class="gallery-placeholder">STUDIO</div><div class="gallery-label">Group Class Studio</div></div>
+    <div class="gallery-item"><div class="gallery-placeholder">RECOVERY</div><div class="gallery-label">Recovery & Sauna</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get In Touch</div>
+  <h2 class="section-title">READY TO<br>START?</h2>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Visit Forza Fitness</h3>
+      <div class="contact-detail">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Location</div>
+          <div class="contact-val">240 Industrial Ave, Suite 100<br>Downtown District</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-label">Hours</div>
+          <div class="contact-val">24/7 Member Access<br>Front Desk: Mon–Fri 6am–10pm<br>Sat–Sun 8am–8pm</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-val">(604) 555-0192</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-val">hello@forzafitness.com</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-field"><label>First Name</label><input type="text" placeholder="Marcus"></div>
+        <div class="form-field"><label>Last Name</label><input type="text" placeholder="Klein"></div>
+      </div>
+      <div class="form-field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <div class="form-field"><label>Phone</label><input type="tel" placeholder="(604) 555-0000"></div>
+      <div class="form-field">
+        <label>I'm Interested In</label>
+        <select>
+          <option>Free Trial Pass</option>
+          <option>Starter Membership</option>
+          <option>Elite Membership</option>
+          <option>Forza Pro Membership</option>
+          <option>Personal Training</option>
+          <option>Corporate Packages</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Message (Optional)</label><textarea rows="4" placeholder="Tell us about your fitness goals..."></textarea></div>
+      <button class="btn-primary" style="width:100%;margin-top:0.5rem;cursor:none">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">FORZA<span> FITNESS</span></div>
+      <p class="footer-tagline">Where champions are forged. Elite training, world-class coaching, and a community that pushes you beyond limits.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Programs</h4>
+      <ul>
+        <li><a href="#">Strength & Power</a></li>
+        <li><a href="#">HIIT & Conditioning</a></li>
+        <li><a href="#">Boxing & Combat</a></li>
+        <li><a href="#">Athletic Performance</a></li>
+        <li><a href="#">Personal Training</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Membership</h4>
+      <ul>
+        <li><a href="#">Starter</a></li>
+        <li><a href="#">Elite</a></li>
+        <li><a href="#">Forza Pro</a></li>
+        <li><a href="#">Corporate Plans</a></li>
+        <li><a href="#">Free Trial</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Forza</a></li>
+        <li><a href="#">Our Coaches</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Forza Fitness. All rights reserved.</div>
+    <div class="social-links">
+      <a href="#" class="social-btn">IG</a>
+      <a href="#" class="social-btn">FB</a>
+      <a href="#" class="social-btn">TT</a>
+      <a href="#" class="social-btn">YT</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
+document.querySelectorAll('button,a,[class*="card"]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.opacity='0.3'});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='0.6'});
+});
+const nav=document.getElementById('navbar');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60));
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:0.1});
+document.querySelectorAll('.program-card,.trainer-card,.price-card,.testimonial-card,.feature-item,.gallery-item').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(24px)';el.style.transition='opacity 0.6s ease, transform 0.6s ease';obs.observe(el);
+});
+document.querySelectorAll('.programs-grid .program-card,.pricing-grid .price-card,.testimonials-grid .testimonial-card').forEach((el,i)=>{
+  el.style.transitionDelay=`${i*0.1}s`;
+});
+</script>
+</body>
+</html>
